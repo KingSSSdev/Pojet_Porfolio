@@ -36,6 +36,10 @@ api.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 
 app.use('/api', api);
 
+// Fallback: on Vercel the Express entry can receive "/" before the CDN serves
+// public/index.html. The vercel.json rewrite normally handles it; this is the safety net.
+app.get('/', (_req, res) => res.redirect(302, '/index.html'));
+
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
   if (err instanceof ValidationError) {
