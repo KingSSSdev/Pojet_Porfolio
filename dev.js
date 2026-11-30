@@ -1,5 +1,6 @@
-// Local development only. On Vercel, api/index.js is the entry point and
-// the files in public/ are served as static assets.
+// Local development only (named dev.js on purpose: Vercel auto-detects files
+// called server.js / app.js / index.js as the production entry point).
+// In production, src/app.js is the app and public/ is served by the CDN.
 import express from 'express';
 import app from './src/app.js';
 
