@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+.vercel/
+_archive/
+~$*
+*.log
+.vscode/
+!.env.example

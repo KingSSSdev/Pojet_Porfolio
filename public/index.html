@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portfolio of Sibli Salomon SIBLI, engineering student: web development, data science and AI projects.">
+    <link rel="stylesheet" href="style.css">
+    <title>Sibli Salomon SIBLI | Portfolio</title>
+</head>
+<body>
+    <header  id="Accueil">
+        <nav class="navbar">
+            <a href="#" class="navbar-logo">SSS_porfolio</a>
+            <div class="navbar-toggle" id="burger">
+                <span class="burger-line"></span>
+                <span class="burger-line"></span>
+                <span class="burger-line"></span>
+            </div>
+            <ul class="navbar-menu" id="menu">
+                <li><a href="#Accueil">Home</a></li>
+                <li><a href="#About-Me">About Me</a></li>
+                <li><a href="#My Services">Services</a></li>
+                <li><a href="#Portfolio showcase">Portfolio </a></li>
+                <li><a href="#Contact-Me">Contact</a></li>
+            </ul>
+        </nav>
+        <div class="header">
+            <div class="container">
+                <div class="box">
+                    <p class="hi">Hello my name is</p>
+                    <h1 class="my_name" id="heroName"><strong>Sibli  Salomon  SIBLI</strong></h1>
+                    <div class="police" >
+                        <p  id="typedText"></p>
+                    </div>
+                </div>
+                <div class="ordi">
+                    <video class="scroll-appear-image hero-video" autoplay muted loop playsinline>
+                        <source src="./assets/ordi3Dporfolio.mp4" type="video/mp4">
+                        Your browser does not support HTML5 video.
+                    </video>
+                </div>
+            </div>
+            <!-- Shown only once a resume has been uploaded from the dashboard -->
+            <a href="/api/cv" id="resumeBtn" class="btn" target="_blank" rel="noopener" hidden>Download my resume</a>
+        </div>
+    </header>
+
+    <section class="section-fadeIn" id="About-Me">
+        <div>
+            <h1 style="color: #35f5f4;">About Me</h1>
+        </div>
+        <div class="container1">
+            <div class="mon-image scroll-left  " id="moi">
+                <img src="./assets/WhatsApp_Image_2025-03-08_at_09.24.03-removebg-preview.png" alt="Portrait of Sibli Salomon SIBLI">
+            </div>
+            <p class="mon-speech scroll-right" id="about-text"></p>
+        </div>
+        <div class="container2">
+            <div class="project scroll-left">
+                <div class="icon">
+                    <div>
+                        <img src="./assets/png-clipart-computer-icons-program-optimization-computer-software-source-code-symbol-miscellaneous-angle-thumbnail-removebg-preview.png" alt="projects">
+                    </div>
+                    <div style="color: azure;">
+                        <h1><strong id="statProjects">–</strong></h1>
+                    </div>
+                </div>
+                <p><strong>PROJECTS</strong></p>
+                <p>Innovative web solutions created</p>
+            </div>
+            <div class="certificate scroll-up">
+                <div class="icon">
+                    <div>
+                        <img src="./assets/png-clipart-computer-icons-education-graduation-ceremony-others-text-logo-thumbnail-removebg-preview.png" alt="certificates">
+                    </div>
+                    <div style="color: azure;">
+                        <h1><strong id="statCerts">–</strong></h1>
+                    </div>
+                </div>
+                <p><strong>CERTIFICATES</strong></p>
+                <p>Professional skills validated</p>
+            </div>
+            <div class="experiences scroll-right">
+                <div class="icon">
+                    <div>
+                        <img src="./assets/png-clipart-computer-icons-internet-globe-icon-text-logo-thumbnail-removebg-preview.png" alt="years">
+                    </div>
+                    <div style="color: azure;">
+                        <h1><strong>...</strong></h1>
+                    </div>
+                </div>
+                <p><strong>YEARS OF EXPERIENCE</strong></p>
+                <p>Continuous learning journey</p>
+            </div>
+        </div>
+    </section>
+
+    <section  id="My Services">
+        <div>
+            <h1 style="color: #35f5f4;">My Services</h1>
+        </div>
+        <div class="services" id="services-list"></div>
+    </section>
+
+    <section  id="Portfolio showcase">
+        <div>
+            <h1 style="color: #35f5f4;">Portfolio showcase</h1>
+        </div>
+        <div class="cadre">
+            <div class="mini-Cadre" id="PROJECTS"  onclick="changerContenu('pro',this)">
+                <img src="./assets/png-clipart-computer-icons-program-optimization-computer-software-source-code-symbol-miscellaneous-angle-thumbnail-removebg-preview.png" alt="code">
+                <p>PROJECTS</p>
+            </div>
+            <div class="mini-Cadre" id="CERTIFICATES"  onclick="changerContenu('certi',this)">
+                <img src="./assets/png-clipart-computer-icons-education-graduation-ceremony-others-text-logo-thumbnail-removebg-preview.png" alt="certificate">
+                <p>CERTIFICATES</p>
+            </div>
+            <div class="mini-Cadre" id="TECH-STACK"  onclick="changerContenu('tech',this)">
+                <img src="./assets/coding.png" alt="tech">
+                <p>TECH STACK</p>
+            </div>
+        </div>
+
+        <div class="projects-grid" id="projects-list"></div>
+        <div class="certificate-grid" id="certificates"></div>
+        <div class="techstack-grid" id="techstack"></div>
+
+        <a href="projects.html" class="seeMore">see more →</a>
+    </section>
+
+    <section  id="Contact-Me">
+        <div>
+            <h1 style="color: #35f5f4;">Contact</h1>
+        </div>
+        <div class="contact">
+            <div class="contact-box">
+                <div class="phone">
+                    <img src="./assets/phone (1).png" alt="Phone">
+                    <h2 id="contactPhone">+225 0714253365</h2>
+                </div>
+
+                <hr>
+
+                <div class="conection">
+                    <h2> Connect With Me</h2>
+                    <div class="social-media">
+                        <div class="link">
+                            <a data-social="social_x" href="https://x.com/SalomonSibli" target="_blank" rel="noopener"><img width="100%" src="https://img.icons8.com/ios-filled/50/twitterx--v1.png" alt="X (Twitter)"/></a>
+                        </div>
+                        <div class="link">
+                            <a data-social="social_whatsapp" href="https://wa.me/2250714253365" target="_blank" rel="noopener"><img width="100%" src="https://img.icons8.com/color/48/whatsapp--v1.png" alt="WhatsApp"/></a>
+                        </div>
+                        <div class="link">
+                            <a data-social="social_tiktok" href="https://www.tiktok.com/@thekingsalomon02" target="_blank" rel="noopener"><img width="100%" src="https://img.icons8.com/fluency/48/tiktok.png" alt="TikTok"/></a>
+                        </div>
+                        <div class="link">
+                            <a data-social="social_instagram" href="https://www.instagram.com/theking_salomon" target="_blank" rel="noopener"><img width="100%" src="https://img.icons8.com/fluency/48/instagram-new.png" alt="Instagram"/></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="input-box">
+                <div class="title">
+                    <div><h1 style="color: #35f5f4;font-size: 3em;">Get In Touch</h1></div>
+                </div>
+                <p style="text-align: center;">Have something to discuss? send me a message and let's talk </p>
+
+                <form id="contact-form" method="post" onsubmit="sendEmail(event)">
+                    <div class="align">
+                            <input class="input-container1 scroll-up" type="text" name="name"  placeholder="Your name" required>
+                            <input class="input-container2 scroll-up" type="email" name="email" placeholder="Your email" required>
+                    </div>
+                        <textarea  class="input-container scroll-up" name="message" placeholder="Your message" required ></textarea>
+                        <input class="input-container scroll-up" type="submit" name="submit" id="submit" value="Send Message">
+                </form>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="container-footer">
+                    <div class="social-links">
+                        <a data-social="social_linkedin" href="https://www.linkedin.com/in/sibli-salomon-sibli-680b99268/" target="_blank" rel="noopener"><img src="./assets/linkedin-logo.png" alt="LinkedIn" style="width: 40px;"></a>
+                        <a data-social="social_github" href="https://github.com/KingSSSdev" target="_blank" rel="noopener"><img src="./assets/png-clipart-github-computer-icons-repository-github-white-cat-like-mammal-thumbnail-removebg-preview.png" alt="GitHub" style="width: 40px;"></a>
+                    </div>
+                <p class="copyright" id="footerText">All rights reserved - ScaleThink - © 2025</p>
+            </div>
+        </footer>
+    </section>
+
+    <!-- EmailJS must load before porfolio.js, which initializes it -->
+    <script src="https://cdn.emailjs.com/dist/email.min.js"></script>
+    <script src="porfolio.js"></script>
+</body>
+</html>
