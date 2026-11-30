@@ -36,7 +36,8 @@ router.post('/', async (req, res) => {
     res.json(json);
   } catch (err) {
     console.error('upload error:', err.message);
-    res.status(400).json({ error: 'Upload could not be authorized' });
+    const detail = req.admin ? `: ${err.message}` : '';
+    res.status(400).json({ error: `Upload could not be authorized${detail}` });
   }
 });
 

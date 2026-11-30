@@ -231,7 +231,8 @@ async function uploadFile(file, folder, allowedTypes) {
     return blob.url;
   } catch (err) {
     console.error(err);
-    throw new Error('Upload failed. Check that the Blob store is connected, or paste a URL instead.');
+    const reason = err && err.message ? err.message : 'unknown error';
+    throw new Error(`Upload failed: ${reason}. You can also paste a URL instead.`);
   }
 }
 
