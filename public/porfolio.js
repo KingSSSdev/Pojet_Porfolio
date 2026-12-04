@@ -82,6 +82,10 @@ async function loadContent() {
     if (c.hero_name) $('#heroName strong').textContent = c.hero_name;
     if (c.hero_intro) typeText(c.hero_intro);
     $('#about-text').textContent = c.about_text || '';
+    // The experience card only appears once a value is set in the dashboard.
+    const years = (c.years_experience || '').trim();
+    $('#statYears').textContent = years;
+    $('#experienceCard').hidden = !years;
     if (c.contact_phone) $('#contactPhone').textContent = c.contact_phone;
     if (c.footer_text) $('#footerText').textContent = c.footer_text;
 
@@ -125,7 +129,7 @@ function projectCard(p, i) {
 
     const footer = el('div', 'card-footer');
     if (p.link_url && SAFE_URL.test(p.link_url)) {
-        const a = el('a', 'link', p.link_label || 'View project');
+        const a = el('a', 'link', (p.link_label || 'View project') + ' ↗');
         a.href = p.link_url;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
@@ -133,10 +137,9 @@ function projectCard(p, i) {
     } else {
         footer.append(el('span'));
     }
-    const side = p.status === 'prototype' ? 'Prototype' : p.status === 'in_progress' ? 'In progress' : p.year || '';
-    const note = el('span', '', side);
-    note.style.cssText = 'color:var(--muted);font-size:0.85rem';
-    footer.append(note);
+    const more = el('a', 'details-btn', 'Details →');
+    more.href = `project.html?id=${encodeURIComponent(p.id)}`;
+    footer.append(more);
 
     content.append(footer);
     card.append(content);
@@ -176,33 +179,100 @@ function skillTile(s) {
     return tile;
 }
 
-function certCard(c) {
-    const card = el('article', 'cert-card');
-    if (c.image_url && SAFE_URL.test(c.image_url)) {
-        const img = el('img');
-        img.src = c.image_url;
-        img.alt = c.title;
-        img.loading = 'lazy';
-        card.append(img);
-    }
-    card.append(el('h3', '', c.title));
-
+function certMeta(c) {
     const meta = [c.issuer];
     if (c.issued_on) {
         const d = new Date(`${c.issued_on}T00:00:00`);
         if (!Number.isNaN(d.getTime())) meta.push(d.toLocaleDateString('en-US', { year: 'numeric', month: 'short' }));
     }
-    const line = meta.filter(Boolean).join(' · ');
-    if (line) card.append(el('p', 'cert-meta', line));
+    return meta.filter(Boolean).join(' · ');
+}
 
+/* Certificate preview: the whole certificate is the card (gallery style).
+   Hover shows the title, click opens it large in a lightbox. */
+function certCard(c) {
+    const hasImg = c.image_url && SAFE_URL.test(c.image_url);
+    const card = el('button', 'cert-card');
+    card.type = 'button';
+    card.setAttribute('aria-label', `View certificate: ${c.title}`);
+
+    const frame = el('div', 'cert-frame');
+    if (hasImg) {
+        const img = el('img');
+        img.src = c.image_url;
+        img.alt = c.title;
+        img.loading = 'lazy';
+        frame.append(img);
+    } else {
+        frame.classList.add('cert-noimg');
+        frame.append(el('span', '', c.title));
+    }
+    const shade = el('div', 'cert-shade');
+    shade.append(el('strong', '', c.title));
+    const line = certMeta(c);
+    if (line) shade.append(el('span', '', line));
+    shade.append(el('em', '', 'Click to enlarge'));
+    frame.append(shade);
+    card.append(frame);
+
+    card.addEventListener('click', () => openCert(c, hasImg));
+    return card;
+}
+
+let certBox;
+/* One shared modal for certificates and project details. */
+function openPanel() {
+    if (!certBox) {
+        certBox = el('div', 'cert-lightbox');
+        certBox.setAttribute('role', 'dialog');
+        certBox.setAttribute('aria-modal', 'true');
+        certBox.addEventListener('click', (e) => { if (e.target === certBox) closeCert(); });
+        document.body.append(certBox);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCert(); });
+    }
+    certBox.replaceChildren();
+    const panel = el('div', 'cert-panel');
+    const close = el('button', 'cert-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close');
+    close.addEventListener('click', closeCert);
+    panel.append(close);
+    return { panel, close };
+}
+
+function showPanel(panel, close) {
+    certBox.append(panel);
+    certBox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    close.focus();
+}
+
+function openCert(c, hasImg) {
+    const { panel, close } = openPanel();
+    if (hasImg) {
+        const img = el('img');
+        img.src = c.image_url;
+        img.alt = c.title;
+        panel.append(img);
+    }
+    const info = el('div', 'cert-info');
+    info.append(el('h3', '', c.title));
+    const line = certMeta(c);
+    if (line) info.append(el('p', '', line));
     if (c.credential_url && SAFE_URL.test(c.credential_url)) {
-        const a = el('a', 'link', 'View certificate');
+        const a = el('a', 'cert-verify', 'Verify / open original ↗');
         a.href = c.credential_url;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
-        card.append(a);
+        info.append(a);
     }
-    return card;
+    panel.append(info);
+    showPanel(panel, close);
+}
+function closeCert() {
+    if (!certBox) return;
+    certBox.classList.remove('open');
+    document.body.style.overflow = '';
 }
 
 loadContent();
@@ -255,10 +325,8 @@ function changerContenu(section, element) {
     const [grid, display] = grids[section];
     grid.style.display = display;
 
-    document.querySelectorAll('.mini-Cadre').forEach((cadre) => {
-        cadre.style.backgroundColor = 'rgba(0, 30, 62, 0.5)';
-    });
-    element.style.backgroundColor = '#cc325c';
+    document.querySelectorAll('.mini-Cadre').forEach((cadre) => cadre.classList.remove('is-active'));
+    element.classList.add('is-active');
     revealOnScroll();
 }
 

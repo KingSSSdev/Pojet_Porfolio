@@ -12,6 +12,7 @@ const FIELDS = {
   hero_name: { type: 'string', max: 80 },
   hero_intro: { type: 'text', max: 1500 },
   about_text: { type: 'text', max: 5000 },
+  years_experience: { type: 'string', max: 20 },
   contact_phone: { type: 'string', max: 30 },
   social_x: { type: 'url' },
   social_whatsapp: { type: 'url' },

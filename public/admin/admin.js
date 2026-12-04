@@ -124,7 +124,8 @@ const RESOURCES = {
         type: 'image',
         folder: 'certificates',
         accept: [...IMAGE_TYPES, 'application/pdf'],
-        hint: 'Upload the PDF, or paste the verification link',
+        hint: 'Upload the PDF, or paste the verification link. A PDF also generates the preview image automatically.',
+        previewTo: 'image_url',
       },
     ],
     defaults: {},
@@ -185,7 +186,13 @@ const CONTENT_SECTIONS = [
       { key: 'hero_intro', label: 'Typed introduction', type: 'textarea', max: 1500, hint: 'Typed letter by letter in the hero. Shorter is better.' },
     ],
   },
-  { title: 'About me', fields: [{ key: 'about_text', label: 'About text', type: 'textarea', max: 5000, tall: true, hint: 'A blank line starts a new paragraph.' }] },
+  {
+    title: 'About me',
+    fields: [
+      { key: 'about_text', label: 'About text', type: 'textarea', max: 5000, tall: true, hint: 'A blank line starts a new paragraph.' },
+      { key: 'years_experience', label: 'Years of experience', type: 'text', max: 20, hint: 'Shown in the stats card, e.g. 2 or 2+. Leave empty to hide the card.' },
+    ],
+  },
   { title: 'Contact', fields: [{ key: 'contact_phone', label: 'Phone number', type: 'text', max: 30 }] },
   {
     title: 'Social links',
@@ -216,6 +223,30 @@ function safeFileName(name) {
   return cleaned.slice(-80) || 'file';
 }
 
+/** Render page 1 of a PDF to a JPEG blob (pdf.js is self-hosted, loaded on demand). */
+async function pdfFirstPage(file) {
+  const pdfjs = await import('/admin/vendor/pdf.min.js');
+  pdfjs.GlobalWorkerOptions.workerSrc = '/admin/vendor/pdf.worker.min.js';
+  const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  try {
+    const page = await pdf.getPage(1);
+    const base = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: Math.min(3, 1600 / base.width) });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+    if (!blob) throw new Error('could not render the PDF');
+    return new File([blob], `preview-${safeFileName(file.name.replace(/.pdf$/i, ''))}.jpg`, { type: 'image/jpeg' });
+  } finally {
+    pdf.destroy();
+  }
+}
+
 async function uploadFile(file, folder, allowedTypes) {
   if (!allowedTypes.includes(file.type)) {
     const names = allowedTypes.map((t) => t.split('/')[1].toUpperCase()).join(', ');
@@ -236,7 +267,7 @@ async function uploadFile(file, folder, allowedTypes) {
   }
 }
 
-function buildField(field, value) {
+function buildField(field, value, onPdf) {
   const error = h('p', { class: 'field-error', hidden: true });
   const setError = (msg) => {
     error.textContent = msg || '';
@@ -295,6 +326,15 @@ function buildField(field, value) {
         try {
           input.value = await uploadFile(file, field.folder || 'images', accept);
           refreshPreview();
+          if (onPdf && file.type === 'application/pdf') {
+            status.textContent = 'Generating preview image…';
+            try {
+              await onPdf(file);
+            } catch (err) {
+              console.error(err);
+              setError(`PDF uploaded, but the preview image could not be generated (${err.message}). Upload an image manually.`);
+            }
+          }
         } catch (err) {
           setError(err.message);
         } finally {
@@ -304,7 +344,15 @@ function buildField(field, value) {
       });
       refreshPreview();
       const row = h('div', { class: 'upload-row' }, input, button, fileInput);
-      return { el: label(row, [status, preview]), get: () => input.value.trim() || null, setError };
+      return {
+        el: label(row, [status, preview]),
+        get: () => input.value.trim() || null,
+        set: (url) => {
+          input.value = url;
+          refreshPreview();
+        },
+        setError,
+      };
     }
     default: {
       const input = h('input', { type: field.type === 'url' ? 'url' : 'text', value: blank(value), maxLength: field.max || (field.type === 'url' ? 500 : 200) });
@@ -342,7 +390,19 @@ function openItemForm(cfg, item) {
 
   const values = item || cfg.defaults;
   const fieldMap = {};
-  for (const f of cfg.fields) fieldMap[f.key] = buildField(f, values[f.key]);
+  for (const f of cfg.fields) {
+    const onPdf = f.previewTo
+      ? async (file) => {
+          const target = fieldMap[f.previewTo];
+          const current = target.get();
+          // Keep a manually chosen image; replace an empty or auto-generated one.
+          if (current && !current.includes('/preview-')) return;
+          const img = await pdfFirstPage(file);
+          target.set(await uploadFile(img, 'certificates', ['image/jpeg']));
+        }
+      : null;
+    fieldMap[f.key] = buildField(f, values[f.key], onPdf);
+  }
 
   const published = h('input', { type: 'checkbox', checked: item ? item.published : true });
   const publishedRow = h('label', { class: 'check' }, published, 'Visible on the site');
